@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+Thai:wght@100..900&display=swap');
+        body {
+            font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+            /* ปรับพื้นหลังให้ดูเข้มขึ้นเล็กน้อย */
+            background: linear-gradient(135deg, #1f2937 0%, #0c121e 100%); 
+            min-height: 100vh;
+            color: white;
+            display: flex;
+            flex-direction: column; /* ใช้ column เพื่อรองรับเนื้อหาที่ยาวขึ้นโดยไม่ทำให้ศูนย์กลางเพี้ยน */
+            justify-content: center;
+            align-items: center;
+            padding: 20px 0; /* เพิ่ม padding ด้านบนและล่างสำหรับ mobile */
+            margin: 0;
+        }
+        .container-card {
+            background-color: #f7f9fc; /* เปลี่ยนเป็นสีขาวนวล */
+            color: #1f2937;
+            /* ปรับปรุงเงาให้ดูมีมิติมากขึ้น */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 10px rgba(0, 0, 0, 0.1); 
+            max-width: 400px;
+            width: 90%;
+            transition: all 0.5s ease-in-out;
+            min-height: 50vh;
+            margin: auto 0; /* ช่วยให้การ์ดอยู่ตรงกลางแนวตั้งเมื่อเนื้อหายาวไม่พอดีจอ */
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #3b82f6; /* Dark blue color */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .pld-logo-large {
+            width: 150px;
+            height: 150px;
+            background-color: #3b82f6; /* Dark Blue for Logo */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.5s ease;
+        }
+        .pld-logo-small {
+            width: 52px;
+            height: 52px;
+            background-color: #3b82f6;
+            border-radius: 90%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+        }
+    </style>
+</head>
+<body id="app-body">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 flex flex-col items-center justify-center bg-gray-900 transition-opacity duration-1000 z-50">
+        <div class="pld-logo-large mb-4">PLD</div>
+        <div class="text-xl font-bold text-white">RECORD FORM</div>
+    </div>
+
+    <!-- Main Content Area (Login and Form) -->
+    <div id="main-app" class="hidden container-card rounded-xl p-6 md:p-8">
+        
+        <!-- Header (Small Logo) -->
+        <div class="flex items-center justify-between mb-6 border-b pb-3 border-gray-200">
+            <h1 class="text-2xl font-extrabold text-[#1f2937]">ระบบบันทึกข้อมูล</h1>
+            <div class="pld-logo-small">PLD</div>
+        </div>
+
+        <!-- Login View -->
+        <div id="login-view">
+            <h2 class="text-3xl font-bold text-center text-blue-800 mb-6">เข้าสู่ระบบ</h2>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="userId" class="block text-sm font-medium text-gray-700">User ID</label>
+                    <input type="text" id="userId" name="userId" required
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out"
+                           placeholder="กรอกรหัสพนักงาน">
+                </div>
+                <button type="submit" id="login-button"
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
+                    <span id="login-text">Log In 🔑</span>
+                    <div id="login-spinner" class="spinner hidden ml-2"></div>
+                </button>
+            </form>
+            <p id="login-message" class="mt-4 text-center text-sm text-red-500 hidden"></p>
+        </div>
+
+        <!-- Record Form View -->
+        <div id="record-view" class="hidden">
+            <h2 class="text-2xl font-bold text-blue-800 mb-6 text-center border-b pb-3">Chemical Record 📝</h2>
+            <!-- 2. แสดง User ID และ Name (ปรับปรุงใหม่) -->
+            <p class="text-sm text-gray-500 mb-4">
+                พนักงาน: <span id="display-employee-name" class="font-bold text-blue-600"></span> (<span id="display-employee-id" class="font-bold text-blue-600"></span>)
+            </p>
+
+            <form id="record-form" class="space-y-6">
+                <!-- 2.2 ประเภทแก๊ส (Dropdown) -->
+                <div>
+                    <label for="gasName" class="block text-sm font-medium text-gray-700">ประเภทแก๊ส <span class="text-red-500">*</span></label>
+                    <select id="gasName" name="gasName" required
+                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white transition duration-150 ease-in-out">
+                        <option value="" disabled selected>เลือกประเภทแก๊ส</option>
+                        <!-- Options will be populated here -->
+                    </select>
+                </div>
+
+                <!-- 2.3 Remain Pressure (Numeric Input) -->
+                <div>
+                    <label for="remainPressure" class="block text-sm font-medium text-gray-700">ปริมาณคงเหลือ<span class="text-red-500">*</span></label>
+                    <input type="number" id="remainPressure" name="remainPressure" required step="0.01"
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out"
+                           placeholder="ระบุปริมาณคงเหลือ">
+                </div>
+
+                <!-- 2.4 แนบรูปถ่าย (File Upload) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">แนบรูปถ่าย (jpg/png) <span class="text-red-500">*</span></label>
+                    <input type="file" id="imageFile" name="imageFile" accept=".jpg, .jpeg, .png" required
+                           class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition duration-150 ease-in-out"/>
+                    
+                    <div id="image-preview-container" class="mt-4 hidden relative">
+                        <img id="image-preview" class="w-full h-auto max-h-64 object-contain rounded-lg border-2 border-dashed border-gray-300 p-2" src="#" alt="Image Preview"/>
+                        <button type="button" id="remove-image-button" class="absolute top-0 right-0 m-1 bg-red-500 text-white rounded-full p-1 text-xs hover:bg-red-600 transition duration-150 ease-in-out" title="ลบรูปภาพ">
+                            &times;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submit-button"
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-lg text-xl font-bold text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out transform hover:scale-105">
+                    <span id="submit-text">บันทึกข้อมูล ✅</span>
+                    <div id="submit-spinner" class="spinner border-t-green-300 hidden ml-2"></div>
+                </button>
+            </form>
+            <button id="logout-button" class="mt-4 w-full text-sm text-gray-500 hover:text-red-500 transition duration-150 ease-in-out">ออกจากระบบ</button>
+        </div>
+
+        <!-- Custom Alert/Message Box -->
+        <div id="message-box" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-40">
+            <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full text-center">
+                <p id="message-text" class="text-lg font-semibold text-gray-800 mb-4"></p>
+                <button id="message-close" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-150">ตกลง</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // GLOBAL VARIABLES
+        // *** SCRIPT_URL ที่อัปเดตล่าสุดตาม Context ***
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxX8vZokeSHa-X3SMXByaIeSau8nk10cHhRcTDux6kn2r4vF26FcfDW3IReQVVfPldM/exec";
+        const GSHEET_ID = "1bd0KDc4oCelapH3ZfSsiARdTqn_n1_9bwNvyYP5WzBc"; // Note: Only used for reference, not in code.
+        // *** GDRIVE_FOLDER_ID ที่คุณระบุ: 1P0LfJfI95rGHpYZ0IMQ5Ln3-HCOpexIy ***
+        const GDRIVE_FOLDER_ID = "1P0LfJfI95rGHpYZ0IMQ5Ln3-HCOpexIy"; 
+        
+        // กำหนดเวลาหมดอายุเซสชันใหม่ (5 นาที)
+        const SESSION_TIMEOUT_MINUTES = 5; 
+
+        // สถานะผู้ใช้และชื่อพนักงาน
+        let currentUserId = localStorage.getItem('pld_user_id') || '';
+        let currentEmployeeName = localStorage.getItem('pld_employee_name') || '';
+
+        // UI Elements
+        const splashScreen = document.getElementById('splash-screen');
+        const mainApp = document.getElementById('main-app');
+        const loginView = document.getElementById('login-view');
+        const recordView = document.getElementById('record-view');
+        const loginForm = document.getElementById('login-form');
+        const recordForm = document.getElementById('record-form');
+        const loginButton = document.getElementById('login-button');
+        const loginSpinner = document.getElementById('login-spinner');
+        const loginText = document.getElementById('login-text');
+        const loginMessage = document.getElementById('login-message');
+        const gasNameSelect = document.getElementById('gasName');
+        const imageFile = document.getElementById('imageFile');
+        const imagePreviewContainer = document.getElementById('image-preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const removeImageButton = document.getElementById('remove-image-button');
+        const submitButton = document.getElementById('submit-button');
+        const submitSpinner = document.getElementById('submit-spinner');
+        const submitText = document.getElementById('submit-text');
+        const logoutButton = document.getElementById('logout-button');
+        const displayEmployeeId = document.getElementById('display-employee-id');
+        const displayEmployeeName = document.getElementById('display-employee-name'); 
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+        const messageClose = document.getElementById('message-close');
+
+
+        // --- Utility Functions ---
+
+        // Custom Message Box instead of alert()
+        function showMessage(text) {
+            console.log(`[MESSAGE BOX] แสดงข้อความ: ${text}`);
+            messageText.textContent = text;
+            messageBox.classList.remove('hidden');
+        }
+
+        messageClose.addEventListener('click', () => {
+            console.log('[MESSAGE BOX] ผู้ใช้กดตกลง');
+            messageBox.classList.add('hidden');
+        });
+
+        // Set Loading State for Buttons
+        function setLoading(button, spinner, textSpan, isLoading, defaultText) {
+            button.disabled = isLoading;
+            if (isLoading) {
+                spinner.classList.remove('hidden');
+                textSpan.textContent = 'กำลังดำเนินการ...';
+                console.log(`[LOADING] ตั้งค่าปุ่มเป็น: กำลังโหลด`);
+            } else {
+                spinner.classList.add('hidden');
+                textSpan.textContent = defaultText;
+                console.log(`[LOADING] ตั้งค่าปุ่มเป็น: ${defaultText}`);
+            }
+        }
+
+        /**
+         * Converts a File object to a Base64 encoded string (Data URL).
+         * @param {File} file - The image file object.
+         * @returns {Promise<string>} A promise that resolves with the Base64 string.
+         */
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (error) => {
+                    console.error("[BASE64 CONV] Error during file conversion:", error);
+                    reject(error);
+                };
+                // ใช้ readAsDataURL เพื่อให้ได้ string แบบ "data:image/png;base64,..."
+                reader.readAsDataURL(file); 
+            });
+        }
+
+        // --- Core Application Logic ---
+
+        function initApp() {
+            console.log('[INIT] เริ่มต้นแอปพลิเคชัน');
+            // 1.1 Splash Screen
+            setTimeout(() => {
+                splashScreen.classList.add('opacity-0');
+                console.log('[INIT] Splash screen กำลังจางหายไป');
+                setTimeout(() => {
+                    splashScreen.classList.add('hidden');
+                    mainApp.classList.remove('hidden');
+                    
+                    // **********************************************
+                    // 2. CHECK LOGIN STATE WITH EXPIRY TIME (การแก้ไขหลัก)
+                    // **********************************************
+                    const expiryTime = localStorage.getItem('pld_expiry_time');
+                    const now = Date.now();
+                    
+                    if (currentUserId && currentEmployeeName && expiryTime && now < parseInt(expiryTime, 10)) {
+                        // ยังไม่หมดอายุ: แสดงหน้าบันทึกข้อมูลต่อ
+                        console.log(`[AUTH] เซสชันยังไม่หมดอายุ (เหลือ ${(parseInt(expiryTime, 10) - now) / 60000} นาที)`);
+                        showRecordView(currentUserId, currentEmployeeName);
+                    } else {
+                        // หมดอายุ / ไม่มีข้อมูล: แสดงหน้า Login
+                        if (expiryTime && now >= parseInt(expiryTime, 10)) {
+                             console.log('[AUTH] เซสชันหมดอายุแล้ว, ทำการ Logout อัตโนมัติ');
+                             showMessage(`⚠️ เซสชันหมดอายุ กรุณาล็อกอินใหม่อีกครั้ง`);
+                             clearLoginState(); // เคลียร์สถานะเก่าที่หมดอายุ
+                        } else {
+                            console.log('[AUTH] ไม่พบข้อมูล Login');
+                        }
+                        showLoginView();
+                    }
+                }, 500); // Wait for opacity transition
+            }, 1000); // ลดเวลา Splash Screen เป็น 1 วินาที เพื่อการทดสอบที่รวดเร็ว
+        }
+        
+        /**
+         * ล้างข้อมูลสถานะ Login ทั้งหมด
+         */
+        function clearLoginState() {
+            currentUserId = '';
+            currentEmployeeName = ''; 
+            localStorage.removeItem('pld_user_id');
+            localStorage.removeItem('pld_employee_name'); 
+            localStorage.removeItem('pld_expiry_time'); // สำคัญ: เคลียร์เวลาหมดอายุ
+        }
+
+        function showLoginView() {
+            console.log('[VIEW] แสดงหน้า Login');
+            loginView.classList.remove('hidden');
+            recordView.classList.add('hidden');
+            document.getElementById('userId').value = currentUserId; // Prefill if available
+        }
+
+        async function showRecordView(userId, employeeName) {
+            console.log(`[VIEW] แสดงหน้าบันทึกข้อมูลสำหรับ User: ${userId} (${employeeName})`);
+            currentUserId = userId;
+            currentEmployeeName = employeeName;
+            
+            // **********************************************
+            // 3. SET NEW EXPIRY TIME (ใช้ 5 นาที)
+            // **********************************************
+            const expiryTime = Date.now() + (SESSION_TIMEOUT_MINUTES * 60 * 1000); // Current time + 5 minutes
+            localStorage.setItem('pld_user_id', userId);
+            localStorage.setItem('pld_employee_name', employeeName); 
+            localStorage.setItem('pld_expiry_time', expiryTime.toString()); // บันทึกเวลาหมดอายุ
+            
+            displayEmployeeId.textContent = userId;
+            displayEmployeeName.textContent = employeeName; 
+            loginView.classList.add('hidden');
+            recordView.classList.remove('hidden');
+
+            await fetchGasNames();
+        }
+
+        // --- Login Logic ---
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userIdInput = document.getElementById('userId').value.trim();
+            console.log(`[LOGIN] ผู้ใช้พยายามเข้าสู่ระบบด้วย User ID: ${userIdInput}`);
+            
+            setLoading(loginButton, loginSpinner, loginText, true, 'Log In 🔑');
+            loginMessage.classList.add('hidden');
+
+            if (!userIdInput) {
+                showMessage("กรุณากรอก User ID");
+                setLoading(loginButton, loginSpinner, loginText, false, 'Log In 🔑');
+                return;
+            }
+
+            const checkUrl = `${SCRIPT_URL}?action=checkLogin&userId=${encodeURIComponent(userIdInput)}`;
+            console.log(`[API CALL] URL ตรวจสอบ Login: ${checkUrl}`);
+            
+            try {
+                const response = await fetch(checkUrl, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success && result.employeeName) {
+                    showMessage(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับ ${result.employeeName} 👋`);
+                    showRecordView(userIdInput, result.employeeName); 
+                } else {
+                    // แก้เป็นแบบนี้: ให้โชว์ message ที่หลังบ้านส่งมา
+                    loginMessage.textContent = result.message || 'User ID ไม่ถูกต้องหรือไม่พบข้อมูลในระบบ';
+                    loginMessage.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error("[LOGIN ERROR] เกิดข้อผิดพลาดในการตรวจสอบข้อมูล:", error);
+                
+                // Mock success for testing (Remove this line in production)
+                if (userIdInput === '1234') { 
+                    const mockName = 'ผู้ทดสอบระบบ';
+                    showMessage(`[DEMO MODE] เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับ ${mockName} 👋`);
+                    showRecordView(userIdInput, mockName);
+                } else {
+                    loginMessage.textContent = 'เกิดข้อผิดพลาดในการตรวจสอบข้อมูล (โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือ App Script)';
+                    loginMessage.classList.remove('hidden');
+                }
+            } finally {
+                setLoading(loginButton, loginSpinner, loginText, false, 'Log In 🔑');
+            }
+        });
+
+        logoutButton.addEventListener('click', () => {
+            clearLoginState();
+            recordForm.reset();
+            imagePreviewContainer.classList.add('hidden');
+            imagePreview.src = '#';
+            showMessage('ออกจากระบบเรียบร้อย');
+            showLoginView();
+        });
+
+
+        // --- Data Recording Logic ---
+
+        // Fetch Gas Names for Dropdown
+        async function fetchGasNames() {
+            const fetchUrl = `${SCRIPT_URL}?action=getGasNames`;
+            gasNameSelect.innerHTML = '<option value="" disabled selected>กำลังโหลดข้อมูล...</option>';
+            
+            try {
+                const response = await fetch(fetchUrl, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                const gasNames = result.gasNames || [];
+                
+                gasNameSelect.innerHTML = '<option value="" disabled selected>เลือกประเภทแก๊ส</option>';
+                gasNames.forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    gasNameSelect.appendChild(option);
+                });
+                
+                if (gasNames.length === 0) {
+                    gasNameSelect.innerHTML = '<option value="" disabled selected>ไม่พบข้อมูลแก๊ส</option>';
+                }
+            } catch (error) {
+                console.error("[DATA ERROR] Failed to fetch gas names:", error);
+                gasNameSelect.innerHTML = `
+                    <option value="" disabled selected>เลือกประเภทแก๊ส</option>
+                    <option value="Oxygen (O₂)">Oxygen (O₂)</option>
+                    <option value="Nitrogen (N₂)">Nitrogen (N₂)</option>
+                    <option value="Argon (Ar)">Argon (Ar)</option>
+                `;
+                showMessage("⚠️ ไม่สามารถโหลดข้อมูลแก๊สได้: ใช้ข้อมูลจำลองเพื่อดำเนินการต่อ");
+            }
+        }
+
+        // Handle Image Preview
+        imageFile.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    imagePreviewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreviewContainer.classList.add('hidden');
+                imagePreview.src = '#';
+            }
+        });
+
+        // Allow image removal/replacement
+        removeImageButton.addEventListener('click', () => {
+            imageFile.value = ''; // Reset file input
+            imagePreviewContainer.classList.add('hidden');
+            imagePreview.src = '#';
+        });
+
+        // Handle Form Submission (New Base64 & URLSearchParams method)
+        recordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            setLoading(submitButton, submitSpinner, submitText, true, 'บันทึกข้อมูล ✅');
+
+            const gasName = document.getElementById('gasName').value;
+            const remainPressure = document.getElementById('remainPressure').value;
+            const imageFileSelected = document.getElementById('imageFile').files[0];
+            
+            const now = new Date();
+            // **********************************************
+            // แก้ไข: เปลี่ยน 'en-US' เป็น 'en-GB' เพื่อให้ได้รูปแบบ DD/MM/YYYY
+            const date = now.toLocaleDateString('en-GB', { month: '2-digit', day: '2-digit', year: 'numeric' }); 
+            const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            // **********************************************
+            const employeeId = currentUserId;
+            const employeeName = currentEmployeeName;
+
+            if (!imageFileSelected) {
+                showMessage("กรุณาแนบรูปถ่ายเพื่อบันทึกข้อมูล");
+                setLoading(submitButton, submitSpinner, submitText, false, 'บันทึกข้อมูล ✅');
+                return;
+            }
+            
+            let base64String;
+            try {
+                // 1. Convert file to Base64
+                console.log('[SUBMIT] กำลังแปลงรูปภาพเป็น Base64...');
+                base64String = await fileToBase64(imageFileSelected);
+                console.log('[SUBMIT] แปลง Base64 สำเร็จ. ขนาดข้อมูล: ' + base64String.length);
+            } catch(error) {
+                console.error("[BASE64 ERROR] ไม่สามารถแปลงไฟล์เป็น Base64:", error);
+                showMessage("🔴 ไม่สามารถแปลงไฟล์เป็น Base64 ได้: กรุณาลองเลือกไฟล์ใหม่");
+                setLoading(submitButton, submitSpinner, submitText, false, 'บันทึกข้อมูล ✅');
+                return;
+            }
+
+
+            // 2. Prepare data using URLSearchParams
+            const params = new URLSearchParams();
+            params.append('action', 'recordData');
+            params.append('gasName', gasName);
+            params.append('remain', remainPressure);
+            params.append('employeeId', employeeId);
+            params.append('employeeName', employeeName);
+            params.append('date', date);
+            params.append('time', time);
+            
+            // Base64 File Data
+            params.append('imageData', base64String); // Base64 string
+            params.append('imageFileName', imageFileSelected.name); // Original file name
+            params.append('imageMimeType', imageFileSelected.type); // MIME type
+
+            try {
+                // 3. Submit data to GS using POST with URLSearchParams
+                console.log(`[API CALL] ส่งข้อมูล Base64 ไปยัง URL: ${SCRIPT_URL}`);
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    // ส่ง string ของ URLSearchParams เป็น body
+                    body: params.toString(), 
+                    headers: {
+                        // กำหนด Content-Type ให้ถูกต้องสำหรับ URLSearchParams
+                        'Content-Type': 'application/x-www-form-urlencoded' 
+                    },
+                    mode: 'cors'
+                });
+
+                console.log(`[API RESPONSE] ได้รับ Response สถานะ Submit: ${response.status}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log('[API RESULT] ผลลัพธ์การบันทึกข้อมูล:', result);
+
+                if (result.success) {
+                    showMessage("✨ บันทึกข้อมูลสำเร็จ!");
+                    recordForm.reset();
+                    imagePreviewContainer.classList.add('hidden');
+                    imagePreview.src = '#';
+                } else {
+                    showMessage(`❌ บันทึกข้อมูลไม่สำเร็จ: ${result.message || 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ'}`);
+                    console.error('[SUBMIT FAILED] การบันทึกข้อมูลล้มเหลวตามผลลัพธ์ของ App Script:', result.message);
+                }
+
+            } catch (error) {
+                console.error("[SUBMIT ERROR] เกิดข้อผิดพลาดในการส่งข้อมูล:", error);
+                showMessage(`🔴 เกิดข้อผิดพลาดในการส่งข้อมูล: ${error.message} (โปรดตรวจสอบ App Script)`);
+            } finally {
+                setLoading(submitButton, submitSpinner, submitText, false, 'บันทึกข้อมูล ✅');
+            }
+        });
+
+        // Start the application
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
